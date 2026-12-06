@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Platón y la Alegoría de la Caverna — Escape Room</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cinzel y Lora para estética clásica griega -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-dark: #140e0a;
+      --bg-rock: #241811;
+      --gold-light: #f3c683;
+      --gold-mid: #e6a15c;
+      --fire-orange: #d97724;
+      --parchment-light: #efe0c4;
+      --parchment-dark: #cfb082;
+      --ink-dark: #2b1b0e;
+      --wax-red: #8b1e1e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-dark);
+      color: var(--gold-light);
+      font-family: 'Lora', serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 50% 42%, rgba(217, 119, 36, 0.16) 0%, rgba(20, 14, 10, 0.96) 76%),
+        repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.28) 0px, rgba(0, 0, 0, 0.28) 2px, transparent 2px, transparent 6px);
+    }
+
+    .font-cinzel {
+      font-family: 'Cinzel', serif;
+    }
+
+    .font-lora {
+      font-family: 'Lora', serif;
+    }
+
+    /* Viñeta oscura de caverna */
+    .cave-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      box-shadow: inset 0 0 85px 28px #070402;
+    }
+
+    /* Animaciones de fuego de antorchas */
+    @keyframes flicker {
+      0%, 100% {
+        transform: scale(1) rotate(-1deg);
+        opacity: 0.92;
+        filter: drop-shadow(0 0 16px #ff7b00) drop-shadow(0 0 32px #d94e1f);
+      }
+      25% {
+        transform: scale(1.06, 0.96) rotate(2deg);
+        opacity: 1;
+        filter: drop-shadow(0 0 22px #ff9d00) drop-shadow(0 0 40px #d94e1f);
+      }
+      50% {
+        transform: scale(0.95, 1.05) rotate(-2deg);
+        opacity: 0.86;
+        filter: drop-shadow(0 0 14px #ff6a00) drop-shadow(0 0 28px #b8370e);
+      }
+      75% {
+        transform: scale(1.04, 1.02) rotate(1deg);
+        opacity: 0.96;
+        filter: drop-shadow(0 0 20px #ff8c00) drop-shadow(0 0 36px #d94e1f);
+      }
+    }
+
+    @keyframes ambientGlow {
+      0%, 100% { opacity: 0.3; transform: scale(1); }
+      50% { opacity: 0.48; transform: scale(1.08); }
+    }
+
+    .flame-anim {
+      animation: flicker 1.8s infinite ease-in-out;
+      transform-origin: bottom center;
+    }
+
+    .torch-halo {
+      animation: ambientGlow 2.4s infinite ease-in-out;
+    }
+
+    /* Textura de pergamino antiguo */
+    .parchment-card {
+      background:
+        radial-gradient(circle at 18% 20%, rgba(255, 252, 240, 0.52), transparent 58%),
+        radial-gradient(circle at 85% 80%, rgba(168, 118, 62, 0.25), transparent 55%),
+        linear-gradient(165deg, #f2e4c9 0%, #e1c79c 55%, #cba673 100%);
+      color: var(--ink-dark);
+      border: 2px solid #966f42;
+      box-shadow:
+        0 16px 36px rgba(0, 0, 0, 0.82),
+        inset 0 0 28px rgba(105, 68, 28, 0.45);
+      position: relative;
+    }
+
+    /* Sobres de pergamino */
+    .envelope-card {
+      background: linear-gradient(145deg, #ead5b3 0%, #cda977 100%);
+      color: var(--ink-dark);
+      border: 2px solid #8f693e;
+      box-shadow:
+        0 10px 24px rgba(0, 0, 0, 0.78),
+        inset 0 0 18px rgba(92, 58, 22, 0.35);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .envelope-card:hover {
+      transform: translateY(-5px) scale(1.02);
+      border-color: #f3c683;
+      box-shadow:
+        0 16px 32px rgba(217, 119, 36, 0.4),
+        inset 0 0 20px rgba(92, 58, 22, 0.22);
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 54%;
+      background: linear-gradient(180deg, #d8b98b 0%, #c19a66 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-bottom: 1px solid rgba(90, 55, 20, 0.35);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.22);
+      pointer-events: none;
+    }
+
+    /* Sello de lacre rojo y sello dorado */
+    .wax-seal-red {
+      background: radial-gradient(circle at 35% 30%, #bd2b2b 0%, #8b1e1e 60%, #570e0e 100%);
+      box-shadow:
+        0 4px 10px rgba(0, 0, 0, 0.65),
+        inset 0 2px 4px rgba(255, 165, 165, 0.38),
+        inset 0 -3px 5px rgba(35, 0, 0, 0.65);
+      border: 2px solid #691313;
+    }
+
+    .wax-seal-gold {
+      background: radial-gradient(circle at 35% 30%, #ffe6a3 0%, #e6a15c 55%, #995d1e 100%);
+      box-shadow:
+        0 0 18px rgba(243, 198, 131, 0.82),
+        inset 0 2px 4px rgba(255, 255, 255, 0.7);
+      border: 2px solid #f7d99c;
+      color: #2b1b0e;
+    }
+
+    /* Botón clásico dorado estilo marco */
+    .btn-classical {
+      background: linear-gradient(180deg, #302015 0%, #1a110b 100%);
+      border: 2px solid #e6a15c;
+      color: #f3c683;
+      box-shadow:
+        0 0 0 3px #140e0a,
+        0 0 0 4px rgba(230, 161, 92, 0.45),
+        0 8px 20px rgba(0, 0, 0, 0.8);
+      transition: all 0.2s ease;
+    }
+
+    .btn-classical:hover {
+      background: linear-gradient(180deg, #462e1e 0%, #26180f 100%);
+      border-color: #ffe2a8;
+      color: #fff3db;
+      box-shadow:
+        0 0 0 3px #140e0a,
+        0 0 20px rgba(243, 198, 131, 0.6),
+        0 10px 24px rgba(0, 0, 0, 0.88);
+      transform: translateY(-2px);
+    }
+
+    .btn-classical:active {
+      transform: translateY(0);
+    }
+
+    /* Botones de opciones en el pergamino */
+    .option-btn {
+      background: rgba(255, 249, 235, 0.62);
+      border: 1.5px solid #9e7748;
+      color: #2b1b0e;
+      transition: all 0.2s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: rgba(230, 161, 92, 0.36);
+      border-color: #6e471b;
+      transform: translateX(4px);
+    }
+
+    .option-btn.correct {
+      background: linear-gradient(90deg, rgba(46, 111, 64, 0.24), rgba(230, 161, 92, 0.4));
+      border: 2px solid #2e6f40;
+      color: #193b22;
+      font-weight: 700;
+    }
+
+    .option-btn.wrong {
+      background: rgba(139, 30, 30, 0.18);
+      border-color: #8b1e1e;
+      color: #6b1414;
+    }
+
+    /* Muro de piedra y recuadros de código */
+    .stone-tablet {
+      background:
+        radial-gradient(circle at 50% 15%, rgba(230, 161, 92, 0.16), transparent 65%),
+        linear-gradient(180deg, #2e231c 0%, #1b140f 100%);
+      border: 3px solid #6e5339;
+      box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.88),
+        inset 0 0 35px rgba(0, 0, 0, 0.82);
+    }
+
+    .code-slot {
+      background: rgba(14, 9, 6, 0.88);
+      border: 2px solid #e6a15c;
+      box-shadow:
+        0 0 14px rgba(230, 161, 92, 0.38),
+        inset 0 0 12px rgba(230, 161, 92, 0.22);
+      color: #ffe3aa;
+      transition: all 0.2s ease;
+    }
+
+    .code-slot:focus-within {
+      border-color: #fff2c6;
+      box-shadow:
+        0 0 22px rgba(243, 198, 131, 0.8),
+        inset 0 0 14px rgba(243, 198, 131, 0.38);
+    }
+
+    /* Vibración en error */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-7px); }
+      80% { transform: translateX(7px); }
+    }
+
+    .animate-shake {
+      animation: shake 0.45s ease-in-out;
+    }
+
+    /* Destellos de recompensa y sol */
+    @keyframes sunRays {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes floatCandy {
+      0%, 100% { transform: translateY(0px) rotate(-3deg); }
+      50% { transform: translateY(-10px) rotate(3deg); }
+    }
+
+    .sun-rays-spin {
+      animation: sunRays 30s linear infinite;
+    }
+
+    .candy-float {
+      animation: floatCandy 3.2s ease-in-out infinite;
+    }
+
+    /* Transiciones de pantallas */
+    .screen {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .screen.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    /* Partículas ascendentes de brasas */
+    @keyframes floatEmber {
+      0% {
+        transform: translateY(0) scale(1);
+        opacity: 0;
+      }
+      20% {
+        opacity: 0.85;
+      }
+      100% {
+        transform: translateY(-150px) translateX(20px) scale(0.3);
+        opacity: 0;
+      }
+    }
+
+    .ember-particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #fff3b0 0%, #ff8800 65%, transparent 100%);
+      pointer-events: none;
+      animation: floatEmber linear infinite;
+    }
+  </style>
+</head>
+<body class="relative flex flex-col justify-between min-h-screen selection:bg-amber-700 selection:text-amber-100">
+
+  <!-- Viñeta oscura de caverna -->
+  <div class="cave-vignette"></div>
+
+  <!-- Contenedor de partículas de fuego/brasas -->
+  <div id="embers-layer" class="fixed inset-0 pointer-events-none z-20 overflow-hidden"></div>
+
+  <!-- Barra superior discreta: Progreso de dígitos y Control de Audio -->
+  <header class="relative z-30 w-full max-w-5xl mx-auto px-4 pt-3 flex items-center justify-between gap-2">
+    <!-- Indicador de dígitos descubiertos (visible en pantallas de juego) -->
+    <div id="hud-progress" class="hidden items-center gap-1.5 sm:gap-2 bg-[#1d130c]/90 border border-[#e6a15c]/45 px-3 py-1.5 rounded-full shadow-lg">
+      <span class="text-xs sm:text-sm font-cinzel text-[#d2b48c] hidden xs:inline">Código:</span>
+      <div id="hud-digits" class="flex items-center gap-1 sm:gap-1.5 font-cinzel font-bold text-sm"></div>
+    </div>
+    <div class="flex-1"></div>
+
+    <!-- Botón de audio Web Audio API -->
+    <button
+      id="audio-toggle-btn"
+      type="button"
+      onclick="toggleAudio()"
+      title="Activar o silenciar sonido ambiental y efectos"
+      class="flex items-center gap-2 bg-[#1d130c]/90 hover:bg-[#2d1e14] border border-[#e6a15c]/60 text-[#f3c683] px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-cinzel shadow-lg transition cursor-pointer"
+    >
+      <span id="audio-icon">🔇</span>
+      <span id="audio-label" class="hidden sm:inline">Sonido: Off</span>
+    </button>
+  </header>
+
+  <!-- Antorchas laterales decorativas -->
+  <div id="side-torches" class="fixed inset-y-0 left-0 right-0 pointer-events-none z-20 flex justify-between items-center px-1 sm:px-4 md:px-8">
+    <!-- Antorcha Izquierda -->
+    <div class="relative flex flex-col items-center opacity-80 sm:opacity-100 scale-75 sm:scale-95 md:scale-105">
+      <div class="torch-halo absolute -top-12 w-36 h-36 rounded-full bg-orange-500/25 blur-2xl"></div>
+      <svg class="w-14 h-36" viewBox="0 0 64 160">
+        <g class="flame-anim">
+          <path d="M32 6 C22 26, 14 40, 20 56 C24 65, 40 65, 44 56 C50 40, 42 26, 32 6 Z" fill="#ff6a00"/>
+          <path d="M32 18 C26 32, 22 42, 26 53 C29 59, 35 59, 38 53 C42 42, 38 32, 32 18 Z" fill="#ffc83b"/>
+          <path d="M32 30 C29 39, 28 45, 30 51 C31 54, 33 54, 34 51 C36 45, 35 39, 32 30 Z" fill="#fff7d6"/>
+        </g>
+        <path d="M18 58 H46 L41 72 H23 Z" fill="#3a2c24" stroke="#1a120d" stroke-width="2"/>
+        <rect x="20" y="55" width="24" height="4" rx="2" fill="#594539"/>
+        <path d="M27 72 L30 152 H34 L37 72 Z" fill="#4a3121" stroke="#1f130b" stroke-width="1.5"/>
+      </svg>
+    </div>
+
+    <!-- Antorcha Derecha -->
+    <div class="relative flex flex-col items-center opacity-80 sm:opacity-100 scale-75 sm:scale-95 md:scale-105">
+      <div class="torch-halo absolute -top-12 w-36 h-36 rounded-full bg-orange-500/25 blur-2xl"></div>
+      <svg class="w-14 h-36" viewBox="0 0 64 160">
+        <g class="flame-anim" style="animation-delay: -0.7s;">
+          <path d="M32 6 C22 26, 14 40, 20 56 C24 65, 40 65, 44 56 C50 40, 42 26, 32 6 Z" fill="#ff6a00"/>
+          <path d="M32 18 C26 32, 22 42, 26 53 C29 59, 35 59, 38 53 C42 42, 38 32, 32 18 Z" fill="#ffc83b"/>
+          <path d="M32 30 C29 39, 28 45, 30 51 C31 54, 33 54, 34 51 C36 45, 35 39, 32 30 Z" fill="#fff7d6"/>
+        </g>
+        <path d="M18 58 H46 L41 72 H23 Z" fill="#3a2c24" stroke="#1a120d" stroke-width="2"/>
+        <rect x="20" y="55" width="24" height="4" rx="2" fill="#594539"/>
+        <path d="M27 72 L30 152 H34 L37 72 Z" fill="#4a3121" stroke="#1f130b" stroke-width="1.5"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- CONTENEDOR PRINCIPAL DE PANTALLAS -->
+  <main class="relative z-30 flex-1 flex flex-col items-center justify-center w-full max-w-5xl mx-auto px-4 py-4">
+
+    <!-- ===================================================================== -->
+    <!-- PANTALLA 1: INICIO (Estatua detallada de Platón + Caverna y Sombras)  -->
+    <!-- ===================================================================== -->
+    <section id="screen-intro" class="screen active flex-col items-center justify-center w-full text-center py-1">
+      <!-- Encabezado con laureles dorados -->
+      <div class="flex items-center justify-center gap-2 sm:gap-5 mb-3">
+        <!-- Laurel Izquierdo -->
+        <svg class="w-10 h-20 sm:w-14 sm:h-28 text-[#f3c683] shrink-0" viewBox="0 0 60 120" fill="currentColor">
+          <path d="M48 110 C22 92, 12 58, 28 12" stroke="currentColor" stroke-width="2.5" fill="none"/>
+          <ellipse cx="22" cy="24" rx="8" ry="4" transform="rotate(-40 22 24)"/>
+          <ellipse cx="32" cy="28" rx="8" ry="4" transform="rotate(30 32 28)"/>
+          <ellipse cx="16" cy="44" rx="9" ry="4.5" transform="rotate(-35 16 44)"/>
+          <ellipse cx="28" cy="48" rx="9" ry="4.5" transform="rotate(35 28 48)"/>
+          <ellipse cx="15" cy="66" rx="9" ry="4.5" transform="rotate(-25 15 66)"/>
+          <ellipse cx="28" cy="68" rx="9" ry="4.5" transform="rotate(40 28 68)"/>
+          <ellipse cx="20" cy="86" rx="9" ry="4.5" transform="rotate(-15 20 86)"/>
+          <ellipse cx="34" cy="88" rx="9" ry="4.5" transform="rotate(45 34 88)"/>
+          <ellipse cx="32" cy="103" rx="8" ry="4" transform="rotate(-5 32 103)"/>
+        </svg>
+
+        <div>
+          <h1 class="font-cinzel font-black text-4xl sm:text-6xl md:text-7xl tracking-wide text-transparent bg-clip-text bg-gradient-to-b from-[#ffe4ad] via-[#f3c683] to-[#c97e38] drop-shadow-[0_4px_12px_rgba(0,0,0,0.95)]">
+            Platón
+          </h1>
+          <p class="font-cinzel font-bold text-lg sm:text-2xl md:text-3xl text-[#f3c683] tracking-wider mt-0.5 drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+            y la Alegoría de la Caverna
+          </p>
+        </div>
+
+        <!-- Laurel Derecho -->
+        <svg class="w-10 h-20 sm:w-14 sm:h-28 text-[#f3c683] shrink-0 transform scale-x-[-1]" viewBox="0 0 60 120" fill="currentColor">
+          <path d="M48 110 C22 92, 12 58, 28 12" stroke="currentColor" stroke-width="2.5" fill="none"/>
+          <ellipse cx="22" cy="24" rx="8" ry="4" transform="rotate(-40 22 24)"/>
+          <ellipse cx="32" cy="28" rx="8" ry="4" transform="rotate(30 32 28)"/>
+          <ellipse cx="16" cy="44" rx="9" ry="4.5" transform="rotate(-35 16 44)"/>
+          <ellipse cx="28" cy="48" rx="9" ry="4.5" transform="rotate(35 28 48)"/>
+          <ellipse cx="15" cy="66" rx="9" ry="4.5" transform="rotate(-25 15 66)"/>
+          <ellipse cx="28" cy="68" rx="9" ry="4.5" transform="rotate(40 28 68)"/>
+          <ellipse cx="20" cy="86" rx="9" ry="4.5" transform="rotate(-15 20 86)"/>
+          <ellipse cx="34" cy="88" rx="9" ry="4.5" transform="rotate(45 34 88)"/>
+          <ellipse cx="32" cy="103" rx="8" ry="4" transform="rotate(-5 32 103)"/>
+        </svg>
+      </div>
+
+      <!-- Pergamino central de misión -->
+      <div class="parchment-card rounded-lg px-6 py-3.5 sm:px-10 sm:py-4 max-w-lg mx-auto mb-5 transform -rotate-0.5">
+        <div class="flex items-center justify-center gap-2 text-[#7a5226] text-xs mb-1">
+          <span>✦</span><span class="h-px w-16 bg-[#8f693e]/60"></span><span>◆</span><span class="h-px w-16 bg-[#8f693e]/60"></span><span>✦</span>
+        </div>
+        <p class="font-lora font-bold text-lg sm:text-2xl text-[#2b1b0e] leading-snug">
+          Descubre el código<br />para salir de la caverna
+        </p>
+      </div>
+
+      <!-- Escena vectorial de alta definición: Estatua esculpida de Platón + Interior de la caverna con fuego y sombras -->
+      <div class="relative w-full max-w-3xl h-60 sm:h-72 mx-auto rounded-2xl overflow-hidden border-2 border-[#6e4b2a]/80 shadow-[0_18px_45px_rgba(0,0,0,0.92)] mb-6 bg-[#120b07]">
+        <svg class="w-full h-full" viewBox="0 0 840 310" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <!-- Resplandor de la hoguera de la caverna -->
+            <radialGradient id="caveFireGlow" cx="62%" cy="62%" r="48%">
+              <stop offset="0%" stop-color="#ffd17a" stop-opacity="0.98"/>
+              <stop offset="40%" stop-color="#e07222" stop-opacity="0.78"/>
+              <stop offset="80%" stop-color="#4d1e09" stop-opacity="0.5"/>
+              <stop offset="100%" stop-color="#120b07" stop-opacity="1"/>
+            </radialGradient>
+
+            <!-- Degradado de mármol iluminado por fuego para la estatua de Platón -->
+            <linearGradient id="platoMarble" x1="15%" y1="0%" x2="90%" y2="100%">
+              <stop offset="0%" stop-color="#efe0cb"/>
+              <stop offset="42%" stop-color="#cbb294"/>
+              <stop offset="78%" stop-color="#8f7254"/>
+              <stop offset="100%" stop-color="#4d3927"/>
+            </linearGradient>
+
+            <linearGradient id="platoHighlight" x1="100%" y1="20%" x2="0%" y2="80%">
+              <stop offset="0%" stop-color="#ffbe6b" stop-opacity="0.65"/>
+              <stop offset="100%" stop-color="#4d3927" stop-opacity="0"/>
+            </linearGradient>
+
+            <linearGradient id="togaShadow" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#9e8264"/>
+              <stop offset="100%" stop-color="#3a2a1d"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Fondo iluminado por hoguera -->
+          <rect width="840" height="310" fill="url(#caveFireGlow)"/>
+
+          <!-- Textura rocosa de la pared del fondo -->
+          <path d="M235 310 L255 198 L810 198 L830 310 Z" fill="#1a1009" opacity="0.88"/>
+
+          <!-- Sombras proyectadas en la pared de la caverna -->
+          <g fill="#2d1407" opacity="0.62">
+            <!-- Sombra de caballo galopando -->
+            <path d="M545 190 L555 142 L582 132 L604 98 L624 93 L617 115 L635 135 L632 190 L618 190 L618 156 L572 156 L560 190 Z"/>
+            <!-- Sombra de portador con lanza -->
+            <circle cx="702" cy="116" r="11"/>
+            <path d="M688 190 L692 132 L713 132 L719 190 Z"/>
+            <line x1="680" y1="80" x2="680" y2="190" stroke="#2d1407" stroke-width="4.5"/>
+            <!-- Sombras de vasijas y estatuillas -->
+            <ellipse cx="478" cy="146" rx="15" ry="22"/>
+            <rect x="470" y="119" width="16" height="11"/>
+            <polygon points="415,190 426,138 438,190"/>
+          </g>
+
+          <!-- Siluetas de los prisioneros encadenados mirando la pared -->
+          <g fill="#0c0704">
+            <circle cx="355" cy="226" r="17"/>
+            <path d="M325 310 C328 260, 382 260, 385 310 Z"/>
+            <circle cx="435" cy="218" r="19"/>
+            <path d="M400 310 C404 252, 466 252, 470 310 Z"/>
+            <circle cx="518" cy="228" r="17"/>
+            <path d="M488 310 C492 262, 544 262, 548 310 Z"/>
+            <circle cx="662" cy="236" r="16"/>
+            <path d="M634 310 C638 266, 686 266, 690 310 Z"/>
+          </g>
+
+          <!-- Arco rocoso superior y derecho de la caverna -->
+          <path d="M0 0 H840 V310 H770 C775 175, 742 66, 605 38 C448 12, 282 40, 222 142 L205 310 H0 Z" fill="#0d0805"/>
+
+          <!-- Pequeñas antorchas dentro de la boca de la caverna -->
+          <g transform="translate(245, 225)">
+            <ellipse cx="0" cy="-16" rx="14" ry="20" fill="#ff8c1a" opacity="0.35"/>
+            <path d="M0 -24 C-6 -12, -5 -4, 0 0 C5 -4, 6 -12, 0 -24 Z" fill="#ffd25a"/>
+            <rect x="-2" y="0" width="4" height="35" fill="#2e1b0f"/>
+          </g>
+          <g transform="translate(755, 225)">
+            <ellipse cx="0" cy="-16" rx="14" ry="20" fill="#ff8c1a" opacity="0.35"/>
+            <path d="M0 -24 C-6 -12, -5 -4, 0 0 C5 -4, 6 -12, 0 -24 Z" fill="#ffd25a"/>
+            <rect x="-2" y="0" width="4" height="35" fill="#2e1b0f"/>
+          </g>
+
+          <!-- ESTATUA ESCULPIDA DE PLATÓN EN PRIMER PLANO IZQUIERDO -->
+          <g transform="translate(12, 16)">
+            <!-- Pedestal de piedra -->
+            <rect x="6" y="264" width="218" height="32" rx="3" fill="#261b14" stroke="#473426" stroke-width="1.5"/>
+            <rect x="16" y="256" width="198" height="10" rx="2" fill="#36271d"/>
+
+            <!-- Cuerpo y túnica drapeada de mármol -->
+            <path d="M12 258 C16 196, 48 164, 96 158 L142 158 C188 166, 212 198, 218 258 Z" fill="url(#platoMarble)" stroke="#38281c" stroke-width="2"/>
+            <!-- Pliegues profundos del manto griego (himatión) -->
+            <path d="M42 256 C55 215, 85 190, 138 174" stroke="#4a3626" stroke-width="4" fill="none" opacity="0.75"/>
+            <path d="M68 256 C86 218, 118 198, 165 186" stroke="#3b291c" stroke-width="4.5" fill="none" opacity="0.8"/>
+            <path d="M98 256 C118 225, 148 210, 192 204" stroke="#4a3626" stroke-width="3.5" fill="none" opacity="0.7"/>
+            <path d="M35 194 C64 206, 86 226, 94 256" stroke="url(#togaShadow)" stroke-width="6" fill="none" opacity="0.65"/>
+
+            <!-- Mano derecha señalando hacia las Ideas / lo alto -->
+            <g transform="translate(178, 184)">
+              <path d="M0 32 C4 18, 12 12, 20 14 L24 4 L28 16 C32 18, 34 24, 30 34 L12 42 Z" fill="url(#platoMarble)" stroke="#3d2c1f" stroke-width="1.5"/>
+            </g>
+
+            <!-- Cuello robusto -->
+            <path d="M88 128 L90 164 L136 164 L134 128 Z" fill="url(#platoMarble)"/>
+
+            <!-- Cabeza esculpida de Platón -->
+            <ellipse cx="112" cy="92" rx="42" ry="50" fill="url(#platoMarble)" stroke="#3d2c1f" stroke-width="1.8"/>
+            <!-- Iluminación cálida lateral del fuego -->
+            <ellipse cx="116" cy="92" rx="40" ry="48" fill="url(#platoHighlight)"/>
+
+            <!-- Frente amplia y arrugas de sabiduría -->
+            <path d="M88 66 Q112 61 136 66" stroke="#6e543d" stroke-width="1.6" fill="none" opacity="0.7"/>
+            <path d="M92 73 Q112 69 132 73" stroke="#6e543d" stroke-width="1.3" fill="none" opacity="0.6"/>
+
+            <!-- Cabello rizado lateral (frente despejada característica de Platón) -->
+            <g fill="#a3886b" stroke="#4a3626" stroke-width="1.2">
+              <circle cx="71" cy="76" r="9"/>
+              <circle cx="68" cy="90" r="10"/>
+              <circle cx="71" cy="105" r="9"/>
+              <circle cx="78" cy="64" r="8"/>
+              <circle cx="152" cy="76" r="9"/>
+              <circle cx="155" cy="90" r="10"/>
+              <circle cx="151" cy="105" r="9"/>
+              <circle cx="145" cy="64" r="8"/>
+            </g>
+
+            <!-- Cejas profundas y ojos esculpidos -->
+            <path d="M84 84 Q96 79 107 84" stroke="#3d2b1d" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+            <path d="M119 84 Q130 79 142 84" stroke="#3d2b1d" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+            <ellipse cx="96" cy="90" rx="6" ry="3.2" fill="#594230"/>
+            <ellipse cx="130" cy="90" rx="6" ry="3.2" fill="#594230"/>
+
+            <!-- Nariz griega recta -->
+            <path d="M113 84 L110 106 L118 108" stroke="#4a3626" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+
+            <!-- Bigote y barba filosófica rizada y abundante -->
+            <path d="M74 104 C72 146, 92 168, 114 168 C136 168, 154 146, 150 104 C142 118, 128 116, 114 114 C98 116, 84 118, 74 104 Z" fill="#b3987a" stroke="#473323" stroke-width="1.6"/>
+            <!-- Rizos y mechones de la barba -->
+            <path d="M90 116 Q113 110 136 116" stroke="#473323" stroke-width="2.2" fill="none"/>
+            <path d="M86 128 C90 144, 96 154, 102 162" stroke="#594230" stroke-width="1.8" fill="none"/>
+            <path d="M104 126 C106 144, 110 156, 114 165" stroke="#594230" stroke-width="1.8" fill="none"/>
+            <path d="M122 126 C122 144, 120 156, 117 164" stroke="#594230" stroke-width="1.8" fill="none"/>
+            <path d="M138 128 C134 144, 128 154, 123 161" stroke="#594230" stroke-width="1.8" fill="none"/>
+
+            <!-- Hojas de hiedra trepando en la esquina inferior izquierda -->
+            <g fill="#263b1c" stroke="#13210d" stroke-width="1">
+              <path d="M12 285 Q38 250 64 275" stroke="#2d4721" stroke-width="2.5" fill="none"/>
+              <polygon points="22,272 14,262 26,258 32,268"/>
+              <polygon points="42,262 38,250 50,250 52,262"/>
+              <polygon points="58,274 62,262 72,268 68,278"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Botón Comenzar -->
+      <button
+        type="button"
+        onclick="startGame()"
+        class="btn-classical font-cinzel font-bold text-xl sm:text-2xl px-10 py-3.5 rounded-xl tracking-widest cursor-pointer"
+      >
+        ✦ Comenzar ✦
+      </button>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PANTALLA 2: ENCUENTRA EL CÓDIGO (6 Sobres de Pergamino con Lacre)     -->
+    <!-- ===================================================================== -->
+    <section id="screen-envelopes" class="screen flex-col items-center justify-center w-full text-center py-2">
+      <!-- Pergamino superior de título -->
+      <div class="parchment-card rounded-xl px-6 py-4 sm:px-12 sm:py-5 max-w-xl w-full mx-auto mb-6">
+        <h2 class="font-cinzel font-black text-2xl sm:text-4xl text-[#2b1b0e] tracking-wide">
+          Encuentra el código
+        </h2>
+        <p class="font-lora font-semibold text-sm sm:text-lg text-[#4a3219] mt-1">
+          Abre los sobres y resuelve los acertijos
+        </p>
+        <div class="flex items-center justify-center gap-2 text-[#7a5226] text-xs mt-1.5">
+          <span class="h-px w-14 bg-[#8f693e]/60"></span><span>✦</span><span class="h-px w-14 bg-[#8f693e]/60"></span>
+        </div>
+      </div>
+
+      <!-- Cuadrícula de los 6 sobres (I a VI) -->
+      <div id="envelopes-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6 w-full max-w-3xl mx-auto mb-7">
+        <!-- Se genera dinámicamente por JS -->
+      </div>
+
+      <!-- Controles inferiores -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5">
+        <div class="text-xs sm:text-sm font-cinzel text-[#d2b48c] bg-[#1a110b]/85 border border-[#8f693e]/50 px-4 py-2 rounded-lg">
+          Acertijos resueltos: <strong id="solved-badge" class="text-[#f3c683]">0/6</strong>
+        </div>
+
+        <button
+          type="button"
+          onclick="goToCodeScreen()"
+          class="btn-classical font-cinzel font-bold text-base sm:text-xl px-8 py-3 rounded-xl tracking-wider cursor-pointer"
+        >
+          Ingresar el código →
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PANTALLA 3: RETO INDIVIDUAL (Columna Griega + Pergamino de Pregunta)  -->
+    <!-- ===================================================================== -->
+    <section id="screen-challenge" class="screen flex-col items-center justify-center w-full py-2">
+      <div class="relative w-full max-w-3xl mx-auto flex items-stretch justify-center">
+        <!-- Columna Griega decorativa a la izquierda -->
+        <div class="hidden sm:flex flex-col items-center justify-between w-20 shrink-0 -mr-4 z-20 py-2">
+          <!-- Capitel Jónico -->
+          <div class="w-24 h-7 rounded-t-md bg-gradient-to-b from-[#e3d0b4] to-[#a89072] border border-[#594635] shadow-md flex items-center justify-between px-1">
+            <span class="w-4 h-4 rounded-full border-2 border-[#594635] bg-[#cbb596]"></span>
+            <span class="w-4 h-4 rounded-full border-2 border-[#594635] bg-[#cbb596]"></span>
+          </div>
+          <!-- Fuste estriado -->
+          <div class="w-16 flex-1 bg-gradient-to-r from-[#8c765a] via-[#dfd0b8] to-[#786248] border-x border-[#594635] flex justify-around px-1.5 py-1">
+            <div class="w-1 h-full bg-[#5c4936]/40 rounded"></div>
+            <div class="w-1 h-full bg-[#5c4936]/40 rounded"></div>
+            <div class="w-1 h-full bg-[#5c4936]/40 rounded"></div>
+            <div class="w-1 h-full bg-[#5c4936]/40 rounded"></div>
+          </div>
+          <!-- Base de columna -->
+          <div class="w-22 h-6 rounded-b-md bg-gradient-to-t from-[#8c765a] to-[#d4be9e] border border-[#594635] shadow-lg"></div>
+        </div>
+
+        <!-- Pergamino del Reto -->
+        <div class="parchment-card rounded-2xl w-full p-6 sm:p-9 sm:pl-12 z-10 text-left">
+          <!-- Encabezado Reto X -->
+          <div class="flex items-center justify-center gap-3 mb-4">
+            <span class="h-px flex-1 max-w-[80px] bg-[#6e4b26]"></span>
+            <h3 id="challenge-title" class="font-cinzel font-black text-2xl sm:text-3xl text-[#2b1b0e] tracking-wider">
+              Reto I
+            </h3>
+            <span class="h-px flex-1 max-w-[80px] bg-[#6e4b26]"></span>
+          </div>
+
+          <!-- Pregunta -->
+          <p id="challenge-question" class="font-lora font-bold text-lg sm:text-2xl text-[#2b1b0e] text-center leading-relaxed mb-6">
+            ¿Qué es la teoría de las Ideas de Platón?
+          </p>
+
+          <!-- Opciones de respuesta (a, b, c) -->
+          <div id="challenge-options" class="flex flex-col gap-3 mb-6">
+            <!-- Generadas dinámicamente -->
+          </div>
+
+          <!-- Mensaje de error si elige mal -->
+          <div id="challenge-feedback-wrong" class="hidden mb-4 p-3.5 rounded-xl bg-[#8b1e1e]/15 border border-[#8b1e1e] text-[#6b1414] text-sm sm:text-base font-semibold text-center">
+            Esa respuesta pertenece al mundo de las sombras. Reflexiona e inténtalo de nuevo.
+          </div>
+
+          <!-- Zona de Respuesta / Número revelado (estilo boceto "Respuesta: [7]") -->
+          <div id="challenge-result-correct" class="hidden flex-col items-center justify-center pt-3 border-t border-[#8f693e]/50">
+            <div class="flex items-center justify-center gap-2 text-[#7a5226] text-xs mb-2">
+              <span class="h-px w-12 bg-[#8f693e]/60"></span><span>✦</span><span class="h-px w-12 bg-[#8f693e]/60"></span>
+            </div>
+
+            <div class="flex items-center justify-center gap-4 my-1">
+              <span class="font-cinzel font-bold text-xl sm:text-2xl text-[#2b1b0e]">Respuesta:</span>
+              <div id="challenge-digit-circle" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-[3px] border-[#2b1b0e] bg-[#f7e5c2] flex items-center justify-center font-cinzel font-black text-3xl sm:text-4xl text-[#2b1b0e] shadow-inner">
+                7
+              </div>
+            </div>
+
+            <p id="challenge-explanation" class="text-xs sm:text-sm text-[#4a3219] text-center italic max-w-lg mt-2">
+              Explicación filosófica breve.
+            </p>
+          </div>
+
+          <!-- Botón volver a los sobres -->
+          <div class="mt-6 flex justify-center">
+            <button
+              type="button"
+              onclick="backToEnvelopes()"
+              class="btn-classical font-cinzel font-bold text-sm sm:text-base px-7 py-2.5 rounded-xl tracking-wider cursor-pointer"
+            >
+              ← Volver a los sobres
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PANTALLA 4: INGRESA EL CÓDIGO (Muro de piedra + 6 recuadros dorados)  -->
+    <!-- ===================================================================== -->
+    <section id="screen-code" class="screen flex-col items-center justify-center w-full text-center py-2">
+      <div class="relative flex items-stretch justify-center w-full max-w-3xl mx-auto">
+        <!-- Columna izquierda -->
+        <div class="hidden md:flex flex-col items-center justify-between w-16 shrink-0 -mr-2 z-20">
+          <div class="w-20 h-6 bg-[#bfa888] border border-[#4a3928] rounded-t"></div>
+          <div class="w-14 flex-1 bg-gradient-to-r from-[#786248] via-[#cbb596] to-[#63503b] border-x border-[#4a3928]"></div>
+          <div class="w-20 h-6 bg-[#9e8768] border border-[#4a3928] rounded-b"></div>
+        </div>
+
+        <!-- Tablero central de piedra esculpida -->
+        <div id="stone-lock-panel" class="stone-tablet rounded-2xl w-full px-5 py-8 sm:px-10 sm:py-10 relative z-10">
+          <!-- Ornamento superior -->
+          <div class="text-[#e6a15c] text-sm tracking-widest mb-1">✦ ◆ ✦</div>
+          <h2 class="font-cinzel font-black text-2xl sm:text-4xl text-[#f3c683] tracking-wide">
+            Ingresa el código
+          </h2>
+          <p class="font-lora text-xs sm:text-base text-[#d2b48c] mt-1 mb-7">
+            Introduce los 6 dígitos obtenidos en los acertijos (Retos I al VI)
+          </p>
+
+          <!-- 6 Recuadros iluminados en dorado -->
+          <div id="code-inputs-container" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 sm:gap-3.5 max-w-xl mx-auto mb-6">
+            <!-- Generados dinámicamente -->
+          </div>
+
+          <!-- Botón de ayuda si ya resolvió todos los sobres -->
+          <div id="autofill-helper" class="hidden mb-5">
+            <button
+              type="button"
+              onclick="autofillSolvedDigits()"
+              class="text-xs sm:text-sm font-cinzel text-[#f3c683] underline hover:text-[#fff0c2] cursor-pointer"
+            >
+              ✦ Colocar automáticamente los 6 dígitos descubiertos ✦
+            </button>
+          </div>
+
+          <!-- Mensaje de código incorrecto -->
+          <div id="code-error-msg" class="hidden mb-5 text-sm sm:text-base font-semibold text-red-300 bg-red-950/60 border border-red-500/50 rounded-xl py-2.5 px-4 max-w-md mx-auto">
+            El sello de piedra permanece cerrado. Revisa los dígitos de cada sobre.
+          </div>
+
+          <!-- Botones Confirmar y Volver -->
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5 mt-2">
+            <button
+              type="button"
+              onclick="backToEnvelopes()"
+              class="px-6 py-2.5 rounded-xl border border-[#8f693e]/60 text-[#d2b48c] hover:text-[#f3c683] hover:border-[#f3c683] font-cinzel text-sm sm:text-base transition cursor-pointer"
+            >
+              ← Revisar sobres
+            </button>
+
+            <button
+              type="button"
+              onclick="verifyCode()"
+              class="btn-classical font-cinzel font-bold text-lg sm:text-2xl px-10 py-3 rounded-xl tracking-widest cursor-pointer"
+            >
+              Confirmar
+            </button>
+          </div>
+        </div>
+
+        <!-- Columna derecha -->
+        <div class="hidden md:flex flex-col items-center justify-between w-16 shrink-0 -ml-2 z-20">
+          <div class="w-20 h-6 bg-[#bfa888] border border-[#4a3928] rounded-t"></div>
+          <div class="w-14 flex-1 bg-gradient-to-r from-[#786248] via-[#cbb596] to-[#63503b] border-x border-[#4a3928]"></div>
+          <div class="w-20 h-6 bg-[#9e8768] border border-[#4a3928] rounded-b"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PANTALLA 5: ¡LO LOGRASTE! SALIDA HACIA LA ACADEMIA DE ATENAS           -->
+    <!-- ===================================================================== -->
+    <section id="screen-victory" class="screen flex-col items-center justify-center w-full text-center py-2">
+      <!-- Arco de salida hacia el sol y la Academia de Atenas ilustrada en detalle -->
+      <div class="relative w-full max-w-3xl h-80 sm:h-[420px] rounded-2xl overflow-hidden border-2 border-[#f3c683]/85 shadow-[0_0_55px_rgba(243,198,131,0.5)] mb-6">
+        <svg class="w-full h-full" viewBox="0 0 840 420" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <!-- Cielo azul luminoso con resplandor solar dorado -->
+            <linearGradient id="athensSky" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#1e64b4"/>
+              <stop offset="48%" stop-color="#5ca4e6"/>
+              <stop offset="82%" stop-color="#fde4a6"/>
+              <stop offset="100%" stop-color="#f7b955"/>
+            </linearGradient>
+            <radialGradient id="sunBurst" cx="50%" cy="46%" r="52%">
+              <stop offset="0%" stop-color="#fffef0" stop-opacity="0.98"/>
+              <stop offset="32%" stop-color="#ffe08c" stop-opacity="0.65"/>
+              <stop offset="70%" stop-color="#f7a83b" stop-opacity="0.18"/>
+              <stop offset="100%" stop-color="#f7a83b" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="marbleTemple" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#d4c4ae"/>
+              <stop offset="50%" stop-color="#f5ece0"/>
+              <stop offset="100%" stop-color="#bfa98e"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Cielo azul de Atenas -->
+          <rect width="840" height="420" fill="url(#athensSky)"/>
+          <!-- Halo del sol -->
+          <rect width="840" height="420" fill="url(#sunBurst)"/>
+
+          <!-- Rayos solares giratorios -->
+          <g transform="translate(420, 190)">
+            <g class="sun-rays-spin" opacity="0.34" fill="#fffbe6">
+              <polygon points="0,0 -24,-280 24,-280"/>
+              <polygon points="0,0 190,-200 225,-160"/>
+              <polygon points="0,0 280,-24 280,24"/>
+              <polygon points="0,0 200,190 160,225"/>
+              <polygon points="0,0 -24,280 24,280"/>
+              <polygon points="0,0 -190,200 -225,160"/>
+              <polygon points="0,0 -280,-24 -280,24"/>
+              <polygon points="0,0 -200,-190 -160,-225"/>
+            </g>
+          </g>
+
+          <!-- Colinas lejanas y cipreses mediterráneos -->
+          <path d="M90 355 Q260 280 420 315 Q580 275 750 355 Z" fill="#6b8756" opacity="0.72"/>
+          <g fill="#2e4a23">
+            <ellipse cx="185" cy="312" rx="9" ry="34"/>
+            <ellipse cx="205" cy="322" rx="8" ry="28"/>
+            <ellipse cx="635" cy="312" rx="9" ry="34"/>
+            <ellipse cx="655" cy="322" rx="8" ry="28"/>
+          </g>
+
+          <!-- ACADEMIA DE ATENAS NEOCLÁSICA (Pórtico central + 2 columnas altas con Atenea y Apolo) -->
+          <g transform="translate(0, 8)">
+            <!-- Explanada y escalinata -->
+            <rect x="150" y="346" width="540" height="10" fill="#d9cbb8" stroke="#8c7a65" stroke-width="1"/>
+            <rect x="135" y="356" width="570" height="12" fill="#c7b69f" stroke="#786652" stroke-width="1"/>
+            <rect x="110" y="368" width="620" height="32" fill="#b3a089"/>
+
+            <!-- Alas laterales con columnatas bajas -->
+            <rect x="175" y="274" width="135" height="72" fill="#dfd2c0" stroke="#8c7a65" stroke-width="1"/>
+            <rect x="530" y="274" width="135" height="72" fill="#dfd2c0" stroke="#8c7a65" stroke-width="1"/>
+            <!-- Ventanas de las alas -->
+            <g fill="#3b3228">
+              <rect x="192" y="290" width="12" height="44"/>
+              <rect x="220" y="290" width="12" height="44"/>
+              <rect x="248" y="290" width="12" height="44"/>
+              <rect x="580" y="290" width="12" height="44"/>
+              <rect x="608" y="290" width="12" height="44"/>
+              <rect x="636" y="290" width="12" height="44"/>
+            </g>
+
+            <!-- Cuerpo central del templo (Pronaos) -->
+            <rect x="310" y="232" width="220" height="114" fill="#c7b59d" stroke="#7d6b56" stroke-width="1.2"/>
+            <!-- Puerta central de madera clásica -->
+            <rect x="404" y="286" width="32" height="60" fill="#593518" stroke="#2e1a0a" stroke-width="1.5"/>
+
+            <!-- 6 Columnas Jónicas del pórtico central -->
+            <g fill="url(#marbleTemple)" stroke="#786652" stroke-width="1">
+              <rect x="316" y="236" width="13" height="110"/>
+              <rect x="353" y="236" width="13" height="110"/>
+              <rect x="390" y="236" width="13" height="110"/>
+              <rect x="437" y="236" width="13" height="110"/>
+              <rect x="474" y="236" width="13" height="110"/>
+              <rect x="511" y="236" width="13" height="110"/>
+            </g>
+
+            <!-- Entablamento y Friso -->
+            <rect x="304" y="222" width="232" height="14" fill="#ede2d2" stroke="#786652" stroke-width="1.2"/>
+            <rect x="308" y="226" width="224" height="5" fill="#c99b42" opacity="0.7"/>
+
+            <!-- Frontón triangular con relieves escultóricos -->
+            <polygon points="296,222 420,168 544,222" fill="#f2e8da" stroke="#786652" stroke-width="1.5"/>
+            <polygon points="312,218 420,175 528,218" fill="#d9cab6"/>
+            <!-- Relieves en el tímpano -->
+            <g fill="#8c7a65">
+              <circle cx="420" cy="196" r="5"/>
+              <rect x="416" y="201" width="8" height="16"/>
+              <circle cx="398" cy="202" r="4"/>
+              <rect x="395" y="206" width="6" height="11"/>
+              <circle cx="442" cy="202" r="4"/>
+              <rect x="439" y="206" width="6" height="11"/>
+              <circle cx="376" cy="207" r="3.5"/>
+              <circle cx="464" cy="207" r="3.5"/>
+            </g>
+
+            <!-- Columna Alta Izquierda con Estatua de Atenea -->
+            <g transform="translate(262, 0)">
+              <rect x="-14" y="330" width="28" height="16" fill="#d4c4ae" stroke="#786652"/>
+              <rect x="-8" y="182" width="16" height="148" fill="url(#marbleTemple)" stroke="#786652"/>
+              <rect x="-13" y="174" width="26" height="8" rx="2" fill="#ede2d2" stroke="#786652"/>
+              <!-- Silueta de Atenea con lanza y escudo -->
+              <circle cx="0" cy="140" r="4.5" fill="#f5ece0" stroke="#786652"/>
+              <path d="M-6 174 L-4 146 L4 146 L6 174 Z" fill="#f5ece0" stroke="#786652"/>
+              <line x1="-8" y1="130" x2="-8" y2="174" stroke="#594635" stroke-width="1.5"/>
+              <ellipse cx="6" cy="158" rx="4" ry="7" fill="#e3d4be" stroke="#786652"/>
+            </g>
+
+            <!-- Columna Alta Derecha con Estatua de Apolo -->
+            <g transform="translate(578, 0)">
+              <rect x="-14" y="330" width="28" height="16" fill="#d4c4ae" stroke="#786652"/>
+              <rect x="-8" y="182" width="16" height="148" fill="url(#marbleTemple)" stroke="#786652"/>
+              <rect x="-13" y="174" width="26" height="8" rx="2" fill="#ede2d2" stroke="#786652"/>
+              <!-- Silueta de Apolo con lira -->
+              <circle cx="0" cy="140" r="4.5" fill="#f5ece0" stroke="#786652"/>
+              <path d="M-6 174 L-4 146 L4 146 L6 174 Z" fill="#f5ece0" stroke="#786652"/>
+              <circle cx="7" cy="154" r="4" fill="none" stroke="#c99b42" stroke-width="1.5"/>
+            </g>
+          </g>
+
+          <!-- Marco rocoso de la boca de la caverna -->
+          <path d="M0 0 H840 V420 H732 C752 225, 720 68, 420 46 C120 68, 88 225, 108 420 H0 Z" fill="#1a100a"/>
+          <!-- Rocas inferiores en las esquinas -->
+          <polygon points="0,420 175,420 142,372 68,362 0,382" fill="#120b07"/>
+          <polygon points="840,420 665,420 698,372 772,362 840,382" fill="#120b07"/>
+
+          <!-- Columnas de salida de la caverna -->
+          <rect x="112" y="128" width="26" height="292" fill="#d9c3a3" stroke="#594635" stroke-width="1.5"/>
+          <rect x="106" y="118" width="38" height="12" rx="2" fill="#e6d3b5" stroke="#594635"/>
+          <rect x="702" y="128" width="26" height="292" fill="#d9c3a3" stroke="#594635" stroke-width="1.5"/>
+          <rect x="696" y="118" width="38" height="12" rx="2" fill="#e6d3b5" stroke="#594635"/>
+        </svg>
+
+        <!-- Texto superpuesto -->
+        <div class="absolute inset-0 flex flex-col items-center justify-between py-4 sm:py-6 px-4 pointer-events-none">
+          <div class="bg-[#140e0a]/68 backdrop-blur-[2px] border border-[#f3c683]/60 rounded-2xl px-6 py-3 sm:px-10 sm:py-4 mt-1 shadow-xl">
+            <h2 class="font-cinzel font-black text-3xl sm:text-5xl text-[#ffe8b8] drop-shadow-[0_3px_8px_rgba(0,0,0,0.95)]">
+              ¡Lo lograste!
+            </h2>
+            <p class="font-lora font-semibold text-sm sm:text-xl text-[#fff4dc] mt-1 drop-shadow">
+              Has salido de la caverna y descubierto la verdad.
+            </p>
+          </div>
+
+          <div class="parchment-card rounded-lg px-6 py-2.5 sm:px-10 sm:py-3">
+            <p class="font-cinzel font-bold text-base sm:text-xl text-[#2b1b0e]">
+              Gracias por participar
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botón Ver tu recompensa -->
+      <button
+        type="button"
+        onclick="goToRewardScreen()"
+        class="btn-classical font-cinzel font-bold text-lg sm:text-2xl px-9 py-3.5 rounded-xl tracking-wider cursor-pointer"
+      >
+        Ver tu recompensa ✦
+      </button>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PANTALLA 6: TU RECOMPENSA (Caramelo ámbar brillante entre laureles)   -->
+    <!-- ===================================================================== -->
+    <section id="screen-reward" class="screen flex-col items-center justify-center w-full text-center py-2">
+      <!-- Título con laureles -->
+      <div class="flex items-center justify-center gap-3 sm:gap-6 mb-4">
+        <svg class="w-10 h-20 sm:w-14 sm:h-28 text-[#f3c683]" viewBox="0 0 60 120" fill="currentColor">
+          <path d="M48 110 C22 92, 12 58, 28 12" stroke="currentColor" stroke-width="2.5" fill="none"/>
+          <ellipse cx="22" cy="24" rx="8" ry="4" transform="rotate(-40 22 24)"/>
+          <ellipse cx="32" cy="28" rx="8" ry="4" transform="rotate(30 32 28)"/>
+          <ellipse cx="16" cy="44" rx="9" ry="4.5" transform="rotate(-35 16 44)"/>
+          <ellipse cx="28" cy="48" rx="9" ry="4.5" transform="rotate(35 28 48)"/>
+          <ellipse cx="15" cy="66" rx="9" ry="4.5" transform="rotate(-25 15 66)"/>
+          <ellipse cx="28" cy="68" rx="9" ry="4.5" transform="rotate(40 28 68)"/>
+          <ellipse cx="20" cy="86" rx="9" ry="4.5" transform="rotate(-15 20 86)"/>
+          <ellipse cx="34" cy="88" rx="9" ry="4.5" transform="rotate(45 34 88)"/>
+        </svg>
+
+        <h2 class="font-cinzel font-black text-3xl sm:text-5xl text-[#f3c683] drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]">
+          Tu recompensa
+        </h2>
+
+        <svg class="w-10 h-20 sm:w-14 sm:h-28 text-[#f3c683] transform scale-x-[-1]" viewBox="0 0 60 120" fill="currentColor">
+          <path d="M48 110 C22 92, 12 58, 28 12" stroke="currentColor" stroke-width="2.5" fill="none"/>
+          <ellipse cx="22" cy="24" rx="8" ry="4" transform="rotate(-40 22 24)"/>
+          <ellipse cx="32" cy="28" rx="8" ry="4" transform="rotate(30 32 28)"/>
+          <ellipse cx="16" cy="44" rx="9" ry="4.5" transform="rotate(-35 16 44)"/>
+          <ellipse cx="28" cy="48" rx="9" ry="4.5" transform="rotate(35 28 48)"/>
+          <ellipse cx="15" cy="66" rx="9" ry="4.5" transform="rotate(-25 15 66)"/>
+          <ellipse cx="28" cy="68" rx="9" ry="4.5" transform="rotate(40 28 68)"/>
+          <ellipse cx="20" cy="86" rx="9" ry="4.5" transform="rotate(-15 20 86)"/>
+          <ellipse cx="34" cy="88" rx="9" ry="4.5" transform="rotate(45 34 88)"/>
+        </svg>
+      </div>
+
+      <!-- Caramelo ámbar dorado brillante con destellos animados -->
+      <div class="relative w-64 h-56 sm:w-80 sm:h-64 flex items-center justify-center my-2">
+        <div class="absolute w-48 h-48 rounded-full bg-amber-400/30 blur-2xl animate-pulse"></div>
+        <svg class="w-full h-full candy-float drop-shadow-[0_12px_25px_rgba(243,198,131,0.6)]" viewBox="0 0 300 240">
+          <defs>
+            <radialGradient id="candyBody" cx="38%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#fff4cc"/>
+              <stop offset="30%" stop-color="#f7b955"/>
+              <stop offset="75%" stop-color="#c96b18"/>
+              <stop offset="100%" stop-color="#703206"/>
+            </radialGradient>
+            <linearGradient id="wrapperGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffe29e"/>
+              <stop offset="50%" stop-color="#d9872e"/>
+              <stop offset="100%" stop-color="#87450e"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Destellos de luz -->
+          <g stroke="#ffe8a3" stroke-width="2" opacity="0.88">
+            <line x1="150" y1="15" x2="150" y2="42"/>
+            <line x1="150" y1="198" x2="150" y2="225"/>
+            <line x1="65" y1="45" x2="85" y2="65"/>
+            <line x1="235" y1="45" x2="215" y2="65"/>
+            <line x1="65" y1="195" x2="85" y2="175"/>
+            <line x1="235" y1="195" x2="215" y2="175"/>
+          </g>
+
+          <g transform="rotate(-24 150 120)">
+            <!-- Envoltura izquierda -->
+            <polygon points="92,120 35,82 48,108 28,120 48,132 35,158" fill="url(#wrapperGrad)" stroke="#4a2205" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="88" y1="115" x2="48" y2="105" stroke="#592a08" stroke-width="1.8"/>
+            <line x1="88" y1="125" x2="48" y2="135" stroke="#592a08" stroke-width="1.8"/>
+
+            <!-- Envoltura derecha -->
+            <polygon points="208,120 265,82 252,108 272,120 252,132 265,158" fill="url(#wrapperGrad)" stroke="#4a2205" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="212" y1="115" x2="252" y2="105" stroke="#592a08" stroke-width="1.8"/>
+            <line x1="212" y1="125" x2="252" y2="135" stroke="#592a08" stroke-width="1.8"/>
+
+            <!-- Nudos del envoltorio -->
+            <rect x="88" y="106" width="10" height="28" rx="4" fill="#b85d14" stroke="#4a2205" stroke-width="2"/>
+            <rect x="202" y="106" width="10" height="28" rx="4" fill="#b85d14" stroke="#4a2205" stroke-width="2"/>
+
+            <!-- Cuerpo ovalado del caramelo -->
+            <ellipse cx="150" cy="120" rx="58" ry="42" fill="url(#candyBody)" stroke="#4a2205" stroke-width="3"/>
+            <!-- Reflejo brillante superior -->
+            <path d="M114 102 Q145 86 180 100" stroke="#fff9e6" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.88"/>
+            <circle cx="188" cy="107" r="3.5" fill="#fff9e6" opacity="0.88"/>
+          </g>
+
+          <!-- Estrellitas brillantes -->
+          <polygon points="95,55 98,63 106,66 98,69 95,77 92,69 84,66 92,63" fill="#fff3c4"/>
+          <polygon points="212,158 214,164 220,166 214,168 212,174 210,168 204,166 210,164" fill="#fff3c4"/>
+        </svg>
+      </div>
+
+      <!-- Pergamino inferior -->
+      <div class="parchment-card rounded-lg px-6 py-4 sm:px-10 sm:py-5 max-w-md mx-auto mb-6">
+        <p class="font-lora font-bold text-lg sm:text-2xl text-[#2b1b0e]">
+          ¡Un pequeño dulce<br />por tu gran esfuerzo!
+        </p>
+        <div class="flex items-center justify-center gap-2 text-[#7a5226] text-xs mt-1.5">
+          <span class="h-px w-12 bg-[#8f693e]/60"></span><span>✦</span><span class="h-px w-12 bg-[#8f693e]/60"></span>
+        </div>
+      </div>
+
+      <!-- Botón Jugar de nuevo -->
+      <button
+        type="button"
+        onclick="resetGame()"
+        class="btn-classical font-cinzel font-bold text-base sm:text-lg px-8 py-3 rounded-xl tracking-wider cursor-pointer"
+      >
+        ↻ Jugar de nuevo
+      </button>
+    </section>
+
+  </main>
+
+  <!-- Pie de página sutil -->
+  <footer class="relative z-30 text-center py-2 text-[11px] sm:text-xs text-[#9e7d56]/75 font-cinzel tracking-wider">
+    «La filosofía comienza con el asombro» — Platón
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DEL JUEGO Y SINTETIZADOR DE AUDIO (WEB AUDIO API)              -->
+  <!-- ===================================================================== -->
+  <script>
+    // Banco de las 6 preguntas filosóficas de Platón con sus dígitos secretos (Código: 739418)
+    const RIDDLES = [
+      {
+        id: 1,
+        roman: "I",
+        question: "¿Qué es la teoría de las Ideas de Platón?",
+        options: [
+          { letter: "a", text: "Las Ideas son realidades perfectas, eternas e inmutables." },
+          { letter: "b", text: "Las Ideas son pensamientos que cambian según cada persona." },
+          { letter: "c", text: "Las Ideas se conocen únicamente mediante los sentidos." }
+        ],
+        correctIndex: 0,
+        digit: 7,
+        explanation: "Para Platón, el mundo inteligible alberga las Ideas o Formas: esencias eternas, inmutables y perfectas de las cuales el mundo sensible es solo una copia."
+      },
+      {
+        id: 2,
+        roman: "II",
+        question: "¿Qué representa el Mito de la Caverna?",
+        options: [
+          { letter: "a", text: "La importancia de vivir en sociedad." },
+          { letter: "b", text: "La diferencia entre las apariencias y la verdadera realidad." },
+          { letter: "c", text: "La relación entre el alma y las emociones." }
+        ],
+        correctIndex: 1,
+        digit: 3,
+        explanation: "La alegoría ilustra el tránsito de la ignorancia (las sombras de los sentidos) hacia el conocimiento verdadero iluminado por la Idea del Bien."
+      },
+      {
+        id: 3,
+        roman: "III",
+        question: "¿Qué representan los elementos del Mito del Carro Alado?",
+        options: [
+          { letter: "a", text: "El caballo blanco representa la razón y el negro la sabiduría." },
+          { letter: "b", text: "El auriga representa los apetitos y los caballos la realidad." },
+          { letter: "c", text: "El caballo blanco representa el ánimo noble, el negro los apetitos y el auriga la razón." }
+        ],
+        correctIndex: 2,
+        digit: 9,
+        explanation: "En el Fedro, Platón describe el alma tripartita: el auriga (razón) debe guiar con armonía al caballo blanco (impulso noble) y dominar al negro (deseos)."
+      },
+      {
+        id: 4,
+        roman: "IV",
+        question: "¿Cómo concibe Platón al ser humano?",
+        options: [
+          { letter: "a", text: "Como un ser compuesto únicamente de materia." },
+          { letter: "b", text: "Como un alma que utiliza un cuerpo y cuya alma es inmortal." },
+          { letter: "c", text: "Como un ser que solo puede conocer mediante los sentidos." }
+        ],
+        correctIndex: 1,
+        digit: 4,
+        explanation: "Platón sostiene un dualismo antropológico: el alma es inmortal y pertenece al mundo de las Ideas, mientras que el cuerpo es su morada temporal."
+      },
+      {
+        id: 5,
+        roman: "V",
+        question: "¿Cuáles son las virtudes principales y cómo se relacionan con la política?",
+        options: [
+          { letter: "a", text: "Prudencia, fortaleza y templanza; se relacionan con la razón, el ánimo y los apetitos, respectivamente." },
+          { letter: "b", text: "Justicia, libertad y amistad; se relacionan con las actividades económicas." },
+          { letter: "c", text: "Sabiduría, belleza y amor; se relacionan con los sentidos." }
+        ],
+        correctIndex: 0,
+        digit: 1,
+        explanation: "En La República, cada parte del alma y estamento social posee una virtud: prudencia (gobernantes-razón), fortaleza (guardianes-ánimo) y templanza (productores-apetitos)."
+      },
+      {
+        id: 6,
+        roman: "VI",
+        question: "¿Quién fue Platón y cuál fue una de sus principales aportaciones?",
+        options: [
+          { letter: "a", text: "Fue un filósofo romano que fundó el Liceo." },
+          { letter: "b", text: "Fue discípulo de Aristóteles y escribió la Ética a Nicómaco." },
+          { letter: "c", text: "Fue un filósofo griego, discípulo de Sócrates y fundador de la Academia en Atenas." }
+        ],
+        correctIndex: 2,
+        digit: 8,
+        explanation: "Platón (427–347 a. C.) fue el gran discípulo de Sócrates, maestro de Aristóteles y fundador de la Academia de Atenas, considerada la primera institución de educación superior de Occidente."
+      }
+    ];
+
+    // Estado del juego
+    let solvedState = [false, false, false, false, false, false];
+    let currentRiddleIndex = 0;
+    let codeGuess = ["", "", "", "", "", ""];
+
+    // =========================================================================
+    // MOTOR DE AUDIO SINTETIZADO (WEB AUDIO API SEGURO CON TRY/CATCH)
+    // =========================================================================
+    let audioCtx = null;
+    let audioEnabled = false;
+    let fireNoiseNode = null;
+
+    function initAudioContext() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      } catch (e) {
+        audioCtx = null;
+      }
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      const icon = document.getElementById("audio-icon");
+      const label = document.getElementById("audio-label");
+
+      if (audioEnabled) {
+        initAudioContext();
+        if (icon) icon.textContent = "🔊";
+        if (label) label.textContent = "Sonido: On";
+        startAmbientFire();
+        playStoneClick();
+      } else {
+        if (icon) icon.textContent = "🔇";
+        if (label) label.textContent = "Sonido: Off";
+        stopAmbientFire();
+      }
+    }
+
+    function startAmbientFire() {
+      if (!audioEnabled || !audioCtx || fireNoiseNode) return;
+      try {
+        const bufferSize = audioCtx.sampleRate * 2;
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          output[i] = Math.random() > 0.992 ? white * 0.42 : white * 0.025;
+        }
+
+        const whiteNoise = audioCtx.createBufferSource();
+        whiteNoise.buffer = noiseBuffer;
+        whiteNoise.loop = true;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 650;
+        filter.Q.value = 0.8;
+
+        const gain = audioCtx.createGain();
+        gain.gain.value = 0.14;
+
+        whiteNoise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        whiteNoise.start(0);
+        fireNoiseNode = whiteNoise;
+      } catch (e) {}
+    }
+
+    function stopAmbientFire() {
+      if (fireNoiseNode) {
+        try {
+          fireNoiseNode.stop();
+          fireNoiseNode.disconnect();
+        } catch (e) {}
+        fireNoiseNode = null;
+      }
+    }
+
+    function playStoneClick() {
+      if (!audioEnabled || !audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.09);
+
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      } catch (e) {}
+    }
+
+    function playParchmentSound() {
+      if (!audioEnabled || !audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const bufferSize = Math.floor(audioCtx.sampleRate * 0.22);
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+        }
+
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "highpass";
+        filter.frequency.value = 900;
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start(now);
+      } catch (e) {}
+    }
+
+    function playChimeSuccess() {
+      if (!audioEnabled || !audioCtx) return;
+      try {
+        const notes = [440, 554.37, 659.25, 880];
+        notes.forEach((freq, idx) => {
+          const now = audioCtx.currentTime + idx * 0.07;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.58);
+        });
+      } catch (e) {}
+    }
+
+    function playErrorTone() {
+      if (!audioEnabled || !audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(135, now);
+        osc.frequency.linearRampToValueAtTime(95, now + 0.28);
+
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.32);
+      } catch (e) {}
+    }
+
+    function playVictoryFanfare() {
+      if (!audioEnabled || !audioCtx) return;
+      try {
+        const chord = [261.63, 329.63, 392.0, 523.25, 659.25, 783.99];
+        chord.forEach((freq, i) => {
+          const now = audioCtx.currentTime + i * 0.1;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 1.25);
+        });
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN ENTRE PANTALLAS
+    // =========================================================================
+    function showScreen(screenId) {
+      document.querySelectorAll(".screen").forEach((el) => {
+        el.classList.remove("active");
+      });
+      const target = document.getElementById(screenId);
+      if (target) {
+        target.classList.add("active");
+      }
+
+      const hud = document.getElementById("hud-progress");
+      const torches = document.getElementById("side-torches");
+      if (hud) {
+        if (screenId === "screen-envelopes" || screenId === "screen-challenge" || screenId === "screen-code") {
+          hud.classList.remove("hidden");
+          hud.classList.add("flex");
+        } else {
+          hud.classList.add("hidden");
+          hud.classList.remove("flex");
+        }
+      }
+
+      if (torches) {
+        torches.style.opacity = screenId === "screen-victory" ? "0.2" : "1";
+      }
+
+      updateHUD();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateHUD() {
+      const container = document.getElementById("hud-digits");
+      if (!container) return;
+      container.innerHTML = "";
+      RIDDLES.forEach((r, idx) => {
+        const span = document.createElement("span");
+        if (solvedState[idx]) {
+          span.className = "w-6 h-6 rounded-full bg-[#e6a15c] text-[#2b1b0e] flex items-center justify-center text-xs font-black shadow";
+          span.textContent = r.digit;
+          span.title = `Reto ${r.roman} resuelto: ${r.digit}`;
+        } else {
+          span.className = "w-6 h-6 rounded-full border border-[#8f693e]/60 text-[#9e7d56] flex items-center justify-center text-[10px]";
+          span.textContent = r.roman;
+          span.title = `Reto ${r.roman} pendiente`;
+        }
+        container.appendChild(span);
+      });
+
+      const solvedCount = solvedState.filter(Boolean).length;
+      const badge = document.getElementById("solved-badge");
+      if (badge) badge.textContent = `${solvedCount}/6`;
+    }
+
+    function startGame() {
+      playStoneClick();
+      renderEnvelopes();
+      showScreen("screen-envelopes");
+    }
+
+    // =========================================================================
+    // PANTALLA 2: RENDERIZADO DE LOS 6 SOBRES
+    // =========================================================================
+    function renderEnvelopes() {
+      const grid = document.getElementById("envelopes-grid");
+      if (!grid) return;
+      grid.innerHTML = "";
+
+      RIDDLES.forEach((riddle, index) => {
+        const isSolved = solvedState[index];
+        const card = document.createElement("button");
+        card.type = "button";
+        card.onclick = () => openRiddle(index);
+        card.className = "envelope-card rounded-xl h-36 sm:h-44 p-4 flex flex-col items-center justify-between cursor-pointer focus:outline-none";
+
+        card.innerHTML = `
+          <div class="envelope-flap"></div>
+          <div class="relative z-10 font-cinzel font-black text-2xl sm:text-3xl text-[#2b1b0e] tracking-widest mt-0.5">
+            ${riddle.roman}
+          </div>
+
+          <div class="relative z-10 flex items-center justify-center my-auto">
+            <svg class="w-24 h-12 text-[#7a5226] opacity-80" viewBox="0 0 120 60" fill="currentColor">
+              <path d="M35 50 C18 42, 14 22, 24 8" stroke="currentColor" stroke-width="2" fill="none"/>
+              <ellipse cx="19" cy="18" rx="5" ry="2.5" transform="rotate(-35 19 18)"/>
+              <ellipse cx="17" cy="30" rx="5.5" ry="2.5" transform="rotate(-20 17 30)"/>
+              <ellipse cx="22" cy="42" rx="5.5" ry="2.5" transform="rotate(10 22 42)"/>
+              <path d="M85 50 C102 42, 106 22, 96 8" stroke="currentColor" stroke-width="2" fill="none"/>
+              <ellipse cx="101" cy="18" rx="5" ry="2.5" transform="rotate(35 101 18)"/>
+              <ellipse cx="103" cy="30" rx="5.5" ry="2.5" transform="rotate(20 103 30)"/>
+              <ellipse cx="98" cy="42" rx="5.5" ry="2.5" transform="rotate(-10 98 42)"/>
+            </svg>
+
+            ${
+              isSolved
+                ? `<div class="absolute w-12 h-12 sm:w-14 sm:h-14 rounded-full wax-seal-gold flex flex-col items-center justify-center">
+                     <span class="font-cinzel font-black text-xl sm:text-2xl leading-none">${riddle.digit}</span>
+                     <span class="text-[9px] font-bold uppercase tracking-tighter">Listo</span>
+                   </div>`
+                : `<div class="absolute w-11 h-11 sm:w-12 sm:h-12 rounded-full wax-seal-red flex items-center justify-center text-[#f3c683]/85 font-cinzel text-xs font-bold">
+                     ✦
+                   </div>`
+            }
+          </div>
+
+          <div class="relative z-10 text-[11px] sm:text-xs font-cinzel font-bold tracking-wider ${
+            isSolved ? "text-[#2e6f40]" : "text-[#5c3c1b]"
+          }">
+            ${isSolved ? `Dígito revelado: ${riddle.digit}` : "Abrir acertijo"}
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+
+      updateHUD();
+    }
+
+    // =========================================================================
+    // PANTALLA 3: RETO / PERGAMINO INDIVIDUAL
+    // =========================================================================
+    function openRiddle(index) {
+      currentRiddleIndex = index;
+      playParchmentSound();
+
+      const riddle = RIDDLES[index];
+      document.getElementById("challenge-title").textContent = `Reto ${riddle.roman}`;
+      document.getElementById("challenge-question").textContent = riddle.question;
+
+      const wrongBox = document.getElementById("challenge-feedback-wrong");
+      const correctBox = document.getElementById("challenge-result-correct");
+      wrongBox.classList.add("hidden");
+
+      const optionsContainer = document.getElementById("challenge-options");
+      optionsContainer.innerHTML = "";
+
+      const alreadySolved = solvedState[index];
+
+      riddle.options.forEach((opt, optIdx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn rounded-xl px-4 py-3.5 text-left font-lora text-base sm:text-lg flex items-start gap-3 cursor-pointer";
+        btn.innerHTML = `
+          <span class="font-cinzel font-bold text-[#7a5226] shrink-0">${opt.letter})</span>
+          <span>${opt.text}</span>
+        `;
+
+        if (alreadySolved) {
+          btn.disabled = true;
+          if (optIdx === riddle.correctIndex) {
+            btn.classList.add("correct");
+          }
+        } else {
+          btn.onclick = () => handleOptionSelect(optIdx, btn);
+        }
+
+        optionsContainer.appendChild(btn);
+      });
+
+      if (alreadySolved) {
+        document.getElementById("challenge-digit-circle").textContent = riddle.digit;
+        document.getElementById("challenge-explanation").textContent = riddle.explanation;
+        correctBox.classList.remove("hidden");
+        correctBox.classList.add("flex");
+      } else {
+        correctBox.classList.add("hidden");
+        correctBox.classList.remove("flex");
+      }
+
+      showScreen("screen-challenge");
+    }
+
+    function handleOptionSelect(selectedIdx, btnElement) {
+      const riddle = RIDDLES[currentRiddleIndex];
+      const wrongBox = document.getElementById("challenge-feedback-wrong");
+      const correctBox = document.getElementById("challenge-result-correct");
+
+      if (selectedIdx === riddle.correctIndex) {
+        playChimeSuccess();
+        solvedState[currentRiddleIndex] = true;
+        wrongBox.classList.add("hidden");
+
+        const allBtns = document.querySelectorAll("#challenge-options .option-btn");
+        allBtns.forEach((b, i) => {
+          b.disabled = true;
+          if (i === riddle.correctIndex) {
+            b.classList.add("correct");
+          }
+        });
+
+        document.getElementById("challenge-digit-circle").textContent = riddle.digit;
+        document.getElementById("challenge-explanation").textContent = riddle.explanation;
+        correctBox.classList.remove("hidden");
+        correctBox.classList.add("flex");
+        updateHUD();
+      } else {
+        playErrorTone();
+        btnElement.classList.add("wrong");
+        wrongBox.classList.remove("hidden");
+      }
+    }
+
+    function backToEnvelopes() {
+      playStoneClick();
+      renderEnvelopes();
+      showScreen("screen-envelopes");
+    }
+
+    // =========================================================================
+    // PANTALLA 4: INGRESAR EL CÓDIGO DE 6 DÍGITOS
+    // =========================================================================
+    function goToCodeScreen() {
+      playStoneClick();
+      document.getElementById("code-error-msg").classList.add("hidden");
+      const helper = document.getElementById("autofill-helper");
+      if (helper) {
+        if (solvedState.every(Boolean)) {
+          helper.classList.remove("hidden");
+        } else {
+          helper.classList.add("hidden");
+        }
+      }
+      renderCodeSlots();
+      showScreen("screen-code");
+    }
+
+    function autofillSolvedDigits() {
+      playChimeSuccess();
+      RIDDLES.forEach((r, idx) => {
+        if (solvedState[idx]) {
+          codeGuess[idx] = String(r.digit);
+          const input = document.getElementById(`code-input-${idx}`);
+          if (input) input.value = codeGuess[idx];
+        }
+      });
+    }
+
+    function renderCodeSlots() {
+      const container = document.getElementById("code-inputs-container");
+      if (!container) return;
+      container.innerHTML = "";
+
+      RIDDLES.forEach((riddle, idx) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "flex flex-col items-center gap-1.5";
+
+        wrapper.innerHTML = `
+          <span class="font-cinzel text-xs text-[#d2b48c] font-bold">Reto ${riddle.roman}</span>
+          <div class="code-slot w-14 h-16 sm:w-16 sm:h-20 rounded-xl flex items-center justify-center relative">
+            <input
+              id="code-input-${idx}"
+              type="text"
+              inputmode="numeric"
+              maxlength="1"
+              value="${codeGuess[idx]}"
+              aria-label="Dígito del Reto ${riddle.roman}"
+              class="w-full h-full bg-transparent text-center font-cinzel font-black text-2xl sm:text-3xl text-[#ffe3aa] focus:outline-none"
+            />
+          </div>
+          <div class="flex items-center gap-1">
+            <button
+              type="button"
+              onclick="stepDigit(${idx}, -1)"
+              class="w-6 h-6 rounded bg-[#2d1e14] hover:bg-[#473020] border border-[#8f693e]/60 text-[#f3c683] text-xs font-bold cursor-pointer"
+              title="Disminuir"
+            >-</button>
+            <button
+              type="button"
+              onclick="stepDigit(${idx}, 1)"
+              class="w-6 h-6 rounded bg-[#2d1e14] hover:bg-[#473020] border border-[#8f693e]/60 text-[#f3c683] text-xs font-bold cursor-pointer"
+              title="Aumentar"
+            >+</button>
+          </div>
+        `;
+
+        container.appendChild(wrapper);
+
+        const input = wrapper.querySelector("input");
+        input.addEventListener("input", (e) => {
+          const val = e.target.value.replace(/[^0-9]/g, "");
+          e.target.value = val;
+          codeGuess[idx] = val;
+          if (val && idx < RIDDLES.length - 1) {
+            const nextInput = document.getElementById(`code-input-${idx + 1}`);
+            if (nextInput) nextInput.focus();
+          }
+        });
+
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Backspace" && !e.target.value && idx > 0) {
+            const prevInput = document.getElementById(`code-input-${idx - 1}`);
+            if (prevInput) prevInput.focus();
+          } else if (e.key === "Enter") {
+            verifyCode();
+          }
+        });
+      });
+    }
+
+    function stepDigit(idx, delta) {
+      playStoneClick();
+      let current = codeGuess[idx] === "" ? 0 : parseInt(codeGuess[idx], 10);
+      current = (current + delta + 10) % 10;
+      codeGuess[idx] = String(current);
+      const input = document.getElementById(`code-input-${idx}`);
+      if (input) input.value = codeGuess[idx];
+    }
+
+    function verifyCode() {
+      const targetCode = RIDDLES.map((r) => String(r.digit)).join("");
+      const enteredCode = codeGuess.join("");
+
+      if (enteredCode === targetCode) {
+        playVictoryFanfare();
+        showScreen("screen-victory");
+      } else {
+        playErrorTone();
+        const panel = document.getElementById("stone-lock-panel");
+        const errorMsg = document.getElementById("code-error-msg");
+        errorMsg.classList.remove("hidden");
+        panel.classList.remove("animate-shake");
+        void panel.offsetWidth;
+        panel.classList.add("animate-shake");
+      }
+    }
+
+    // =========================================================================
+    // PANTALLAS 5 Y 6: RECOMPENSA Y REINICIO
+    // =========================================================================
+    function goToRewardScreen() {
+      playChimeSuccess();
+      showScreen("screen-reward");
+    }
+
+    function resetGame() {
+      playStoneClick();
+      solvedState = [false, false, false, false, false, false];
+      codeGuess = ["", "", "", "", "", ""];
+      currentRiddleIndex = 0;
+      showScreen("screen-intro");
+    }
+
+    // Generar partículas ambientales de fuego al cargar la página
+    function spawnAmbientEmbers() {
+      const layer = document.getElementById("embers-layer");
+      if (!layer) return;
+      for (let i = 0; i < 18; i++) {
+        const ember = document.createElement("span");
+        ember.className = "ember-particle";
+        const isLeft = i % 2 === 0;
+        ember.style.left = isLeft ? `${2 + Math.random() * 14}%` : `${84 + Math.random() * 14}%`;
+        ember.style.bottom = `${10 + Math.random() * 35}%`;
+        ember.style.animationDuration = `${3 + Math.random() * 4}s`;
+        ember.style.animationDelay = `${Math.random() * 4}s`;
+        layer.appendChild(ember);
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", spawnAmbientEmbers);
+  </script>
+</body>
+</html>
